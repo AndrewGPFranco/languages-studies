@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: 'postgres:16-alpine'
+    container_name: db_httpclient
+    environment:
+      - 'POSTGRES_DB=${DB:-db}'
+      - 'POSTGRES_USER=${DB_USER:-root}'
+      - 'POSTGRES_PASSWORD=${DB_PASS:-password}'
+    ports:
+      - '5410:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:

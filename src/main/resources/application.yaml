@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: http.client
+  config:
+    import: optional:file:.env[.properties]
