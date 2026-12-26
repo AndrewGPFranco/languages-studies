@@ -5,8 +5,13 @@ import com.agpf.languages.studies.vos.gemini.GeminiRequestVO;
 import com.agpf.languages.studies.vos.gemini.GeminiResponseVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 @Slf4j
@@ -37,6 +42,12 @@ public class GeminiService {
             }
             """;
 
+    @Retryable(
+            includes = {HttpServerErrorException.class, ResourceAccessException.class},
+            maxRetries = 3,
+            delay = 1000,
+            multiplier = 2
+    )
     public String analyzeLyrics(String lyrics) {
         if (properties.apiKey() == null || properties.apiKey().isBlank())
             throw new IllegalStateException("A variável GEMINI_KEY não está configurada no arquivo .env.");
