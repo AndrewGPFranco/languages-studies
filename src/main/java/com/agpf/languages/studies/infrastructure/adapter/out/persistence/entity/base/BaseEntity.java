@@ -1,12 +1,18 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.gemini.persistence.entities.base;
+package com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.base;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Getter
 @MappedSuperclass
 public abstract class BaseEntity {
 
@@ -22,5 +28,4 @@ public abstract class BaseEntity {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
 }

@@ -1,5 +1,6 @@
 package com.agpf.languages.studies.domain.model;
 
+import com.agpf.languages.studies.domain.enums.LanguageType;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,5 +18,24 @@ class LyricsTest {
     void shouldRejectBlankOrNullLyrics() {
         assertThatThrownBy(() -> new Lyrics(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new Lyrics("   ")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void shouldGenerateSameSha256HashIgnoringCaseAndExtraWhitespace() {
+        Lyrics first = new Lyrics("  Butterfly,   fly away\n");
+        Lyrics second = new Lyrics("butterfly, fly   AWAY");
+
+        String hash1 = first.sha256Hash(LanguageType.ENGLISH);
+        String hash2 = second.sha256Hash(LanguageType.ENGLISH);
+
+        assertThat(hash1).hasSize(64).isEqualTo(hash2);
+    }
+
+    @Test
+    void shouldGenerateDifferentHashForDifferentLanguages() {
+        Lyrics lyrics = new Lyrics("Butterfly, fly away");
+
+        assertThat(lyrics.sha256Hash(LanguageType.ENGLISH))
+                .isNotEqualTo(lyrics.sha256Hash(LanguageType.PORTUGUESE));
     }
 }

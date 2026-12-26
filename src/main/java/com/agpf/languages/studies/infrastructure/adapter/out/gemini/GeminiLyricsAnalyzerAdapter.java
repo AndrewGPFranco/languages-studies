@@ -1,10 +1,11 @@
 package com.agpf.languages.studies.infrastructure.adapter.out.gemini;
 
-import com.agpf.languages.studies.domain.model.Lyrics;
 import com.agpf.languages.studies.domain.model.LyricsAnalysis;
 import com.agpf.languages.studies.domain.port.out.LyricsAnalyzerPort;
+import com.agpf.languages.studies.infrastructure.adapter.in.dtos.InputLyricsAnalysisDTO;
 import com.agpf.languages.studies.infrastructure.adapter.out.gemini.vo.GeminiRequestVO;
 import com.agpf.languages.studies.infrastructure.adapter.out.gemini.vo.GeminiResponseVO;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -16,6 +17,7 @@ import org.springframework.web.client.RestClient;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class GeminiLyricsAnalyzerAdapter implements LyricsAnalyzerPort {
 
     private static final String SYSTEM_INSTRUCTION = """
@@ -38,13 +40,8 @@ public class GeminiLyricsAnalyzerAdapter implements LyricsAnalyzerPort {
             }
             """;
 
-    private final RestClient restClient;
     private final GeminiProperties properties;
-
-    public GeminiLyricsAnalyzerAdapter(@Qualifier("restClientGemini") RestClient restClient, GeminiProperties properties) {
-        this.restClient = restClient;
-        this.properties = properties;
-    }
+    private final @Qualifier("restClientGemini") RestClient restClient;
 
     @Override
     @Retryable(
@@ -53,13 +50,14 @@ public class GeminiLyricsAnalyzerAdapter implements LyricsAnalyzerPort {
             delay = 1000,
             multiplier = 2
     )
-    public LyricsAnalysis analyze(Lyrics lyrics) {
-        if (properties.apiKey() == null || properties.apiKey().isBlank())
+    public LyricsAnalysis analyze(InputLyricsAnalysisDTO input) {
+        if (properties.apiKey() == null || properties.apiKey().isBlank()) {
             throw new IllegalStateException("A variável GEMINI_KEY não está configurada no arquivo .env.");
+        }
 
         GeminiRequestVO request = GeminiRequestVO.of(
                 "user",
-                lyrics.content(),
+                input.lyrics().content(),
                 0,
                 MediaType.APPLICATION_JSON_VALUE,
                 SYSTEM_INSTRUCTION
@@ -73,8 +71,9 @@ public class GeminiLyricsAnalyzerAdapter implements LyricsAnalyzerPort {
                 .retrieve()
                 .body(GeminiResponseVO.class);
 
-        if (response == null)
+        if (response == null) {
             throw new IllegalStateException("Resposta nula recebida da API do Gemini.");
+        }
 
         return new LyricsAnalysis(response.firstText());
     }
