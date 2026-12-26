@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.configs.gemini;
+package com.agpf.languages.studies.infrastructure.adapter.out.gemini;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

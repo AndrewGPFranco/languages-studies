@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.configs;
+package com.agpf.languages.studies.infrastructure.config;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -9,7 +9,7 @@ import org.springframework.web.client.RestClient;
 import java.time.Duration;
 
 @Configuration
-public class AppConfig {
+public class RestClientConfig {
 
     @Bean
     @Qualifier("restClientGemini")

@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.vos.gemini;
+package com.agpf.languages.studies.infrastructure.adapter.out.gemini.vo;
 
 import java.util.List;
 
