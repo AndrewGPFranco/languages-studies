@@ -1,8 +1,8 @@
-package com.agpf.languages.studies.records.gemini;
+package com.agpf.languages.studies.vos.gemini;
 
 import java.util.List;
 
-public record GeminiResponse(List<Candidate> candidates) {
+public record GeminiResponseVO(List<Candidate> candidates) {
 
     public record Candidate(Content content) {
     }

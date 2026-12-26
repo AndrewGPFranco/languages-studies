@@ -1,6 +1,6 @@
-package com.agpf.languages.studies.records.gemini;
+package com.agpf.languages.studies.vos.gemini;
 
-public record GeminiRequest(
+public record GeminiRequestVO(
         String role,
         String part,
         int thinkingBudget,
