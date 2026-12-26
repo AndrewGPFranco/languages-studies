@@ -1,5 +1,9 @@
 spring:
   application:
-    name: http.client
+    name: language.studies
   config:
     import: optional:file:.env[.properties]
+
+gemini:
+  api-key: ${GEMINI_KEY:${GEMINI_API_KEY:}}
+  url: https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent

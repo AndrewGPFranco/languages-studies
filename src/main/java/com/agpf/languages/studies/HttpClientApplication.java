@@ -1,9 +1,11 @@
-package com.agpf.http.client;
+package com.agpf.languages.studies;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class HttpClientApplication {
 
 	static void main(String[] args) {
