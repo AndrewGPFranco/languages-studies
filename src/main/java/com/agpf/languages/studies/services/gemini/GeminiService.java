@@ -41,7 +41,7 @@ public class GeminiService {
         if (properties.apiKey() == null || properties.apiKey().isBlank())
             throw new IllegalStateException("A variável GEMINI_KEY não está configurada no arquivo .env.");
 
-        GeminiRequestVO request = new GeminiRequestVO("user", lyrics, 0, MediaType.APPLICATION_JSON_VALUE, SYSTEM_INSTRUCTION);
+        GeminiRequestVO request = GeminiRequestVO.of("user", lyrics, 0, MediaType.APPLICATION_JSON_VALUE, SYSTEM_INSTRUCTION);
 
         GeminiResponseVO response = restClient.post()
                 .uri(properties.url())
