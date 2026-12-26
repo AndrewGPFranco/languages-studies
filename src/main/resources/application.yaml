@@ -1,6 +1,6 @@
 spring:
   application:
-    name: language.studies
+    name: languages.studies
   config:
     import: optional:file:.env[.properties]
 

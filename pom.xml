@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.agpf</groupId>
-	<artifactId>client</artifactId>
+	<artifactId>languages.studies</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>

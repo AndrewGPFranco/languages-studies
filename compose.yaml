@@ -1,7 +1,7 @@
 services:
   postgres:
     image: 'postgres:16-alpine'
-    container_name: db_httpclient
+    container_name: db_languages
     environment:
       - 'POSTGRES_DB=${DB:-db}'
       - 'POSTGRES_USER=${DB_USER:-root}'

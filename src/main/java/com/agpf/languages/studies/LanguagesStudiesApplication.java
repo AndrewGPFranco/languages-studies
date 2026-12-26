@@ -6,10 +6,10 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
-public class HttpClientApplication {
+public class LanguagesStudiesApplication {
 
 	static void main(String[] args) {
-		SpringApplication.run(HttpClientApplication.class, args);
+		SpringApplication.run(LanguagesStudiesApplication.class, args);
 	}
 
 }
