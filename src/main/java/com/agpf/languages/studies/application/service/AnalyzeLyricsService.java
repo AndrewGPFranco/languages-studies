@@ -52,4 +52,9 @@ public class AnalyzeLyricsService implements AnalyzeLyricsUseCase {
 
         return analysis;
     }
+
+    @Override
+    public Optional<String> getLyricsBySongNameIfExists(String songName) {
+        return processedLyricsRepository.findBySongName(songName);
+    }
 }

@@ -9,4 +9,6 @@ public interface ProcessedLyricsRepository {
     ProcessedLyrics save(ProcessedLyrics processedLyrics);
 
     Optional<ProcessedLyrics> findByLyricsHash(String lyricsHash);
+
+    Optional<String> findBySongName(String songName);
 }

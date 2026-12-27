@@ -105,5 +105,10 @@ class AnalyzeLyricsServiceTest {
         public Optional<ProcessedLyrics> findByLyricsHash(String lyricsHash) {
             return Optional.ofNullable(storage.get(lyricsHash));
         }
+
+        @Override
+        public Optional<String> findBySongName(String songName) {
+            return Optional.empty();
+        }
     }
 }

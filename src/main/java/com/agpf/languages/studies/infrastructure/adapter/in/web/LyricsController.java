@@ -7,10 +7,9 @@ import com.agpf.languages.studies.infrastructure.adapter.in.dtos.InputLyricsAnal
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,5 +22,11 @@ public class LyricsController {
     public ResponseEntity<String> analyze(@RequestBody InputLyricsAnalysisDTO input) {
         LyricsAnalysis analysis = analyzeLyricsUseCase.execute(input);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(analysis.content());
+    }
+
+    @GetMapping(value = "/{songName}")
+    public ResponseEntity<Optional<String>> getLyricsBySongNameIfExists(@PathVariable String songName) {
+        Optional<String> lyrics = analyzeLyricsUseCase.getLyricsBySongNameIfExists(songName);
+        return ResponseEntity.ok().body(lyrics);
     }
 }

@@ -14,8 +14,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ProcessedLyricsPersistenceAdapter implements ProcessedLyricsRepository {
 
-    private final JpaProcessedLyricsRepository jpaRepository;
     private final ProcessedLyricsMapper mapper;
+    private final JpaProcessedLyricsRepository jpaRepository;
 
     @Override
     public ProcessedLyrics save(ProcessedLyrics processedLyrics) {
@@ -27,5 +27,10 @@ public class ProcessedLyricsPersistenceAdapter implements ProcessedLyricsReposit
     @Override
     public Optional<ProcessedLyrics> findByLyricsHash(String lyricsHash) {
         return jpaRepository.findByLyricsHash(lyricsHash).map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<String> findBySongName(String songName) {
+        return jpaRepository.findBySongName(songName);
     }
 }
