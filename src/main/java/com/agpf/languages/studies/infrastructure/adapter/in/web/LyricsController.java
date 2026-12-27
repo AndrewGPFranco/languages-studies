@@ -1,15 +1,12 @@
 package com.agpf.languages.studies.infrastructure.adapter.in.web;
 
-import com.agpf.languages.studies.domain.model.Lyrics;
 import com.agpf.languages.studies.domain.model.LyricsAnalysis;
 import com.agpf.languages.studies.domain.port.in.AnalyzeLyricsUseCase;
-import com.agpf.languages.studies.infrastructure.adapter.in.dtos.InputLyricsAnalysisDTO;
+import com.agpf.languages.studies.infrastructure.adapter.in.web.dto.AnalyzeLyricsRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Optional;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,14 +16,20 @@ public class LyricsController {
     private final AnalyzeLyricsUseCase analyzeLyricsUseCase;
 
     @PostMapping(value = "/analyze", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> analyze(@RequestBody InputLyricsAnalysisDTO input) {
-        LyricsAnalysis analysis = analyzeLyricsUseCase.execute(input);
+    public ResponseEntity<String> analyze(@RequestBody AnalyzeLyricsRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("O corpo da requisição não pode ser nulo.");
+
+        LyricsAnalysis analysis = analyzeLyricsUseCase.execute(request.toCommand());
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(analysis.content());
     }
 
-    @GetMapping(value = "/{songName}")
-    public ResponseEntity<Optional<String>> getLyricsBySongNameIfExists(@PathVariable String songName) {
-        Optional<String> lyrics = analyzeLyricsUseCase.getLyricsBySongNameIfExists(songName);
-        return ResponseEntity.ok().body(lyrics);
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> getLyricsBySongNameIfExists(@RequestParam String songName) {
+        return analyzeLyricsUseCase.getLyricsBySongNameIfExists(songName)
+                .map(analysis -> ResponseEntity.ok()
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(analysis.content()))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

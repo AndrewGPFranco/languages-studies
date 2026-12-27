@@ -11,9 +11,14 @@ import java.util.Objects;
 
 public record Lyrics(String content) {
 
+    public static final int MAX_LENGTH = 10_000;
+
     public Lyrics {
         if (content == null || content.isBlank())
             throw new IllegalArgumentException("A letra da música não pode ser vazia.");
+
+        if (content.length() > MAX_LENGTH)
+            throw new IllegalArgumentException("A letra da música deve ter no máximo " + MAX_LENGTH + " caracteres.");
     }
 
     public String normalized() {

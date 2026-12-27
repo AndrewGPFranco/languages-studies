@@ -1,5 +1,6 @@
 package com.agpf.languages.studies.domain.port.out.repositories;
 
+import com.agpf.languages.studies.domain.model.LyricsAnalysis;
 import com.agpf.languages.studies.domain.model.ProcessedLyrics;
 
 import java.util.Optional;
@@ -10,5 +11,5 @@ public interface ProcessedLyricsRepository {
 
     Optional<ProcessedLyrics> findByLyricsHash(String lyricsHash);
 
-    Optional<String> findBySongName(String songName);
+    Optional<LyricsAnalysis> findBySongName(String songName);
 }

@@ -13,7 +13,7 @@ import java.util.TimeZone;
 public class LanguagesStudiesApplication {
 
 	static void main(String[] args) {
-		TimeZone.setDefault(TimeZone.getTimeZone("America/Sao_Paulo"));
+		TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
 		SpringApplication.run(LanguagesStudiesApplication.class, args);
 	}
 

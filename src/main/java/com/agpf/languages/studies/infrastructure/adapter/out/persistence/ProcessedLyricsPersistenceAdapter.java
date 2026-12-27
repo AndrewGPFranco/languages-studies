@@ -1,11 +1,13 @@
 package com.agpf.languages.studies.infrastructure.adapter.out.persistence;
 
+import com.agpf.languages.studies.domain.model.LyricsAnalysis;
 import com.agpf.languages.studies.domain.model.ProcessedLyrics;
 import com.agpf.languages.studies.domain.port.out.repositories.ProcessedLyricsRepository;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.ProcessedLyricsEntity;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.mapper.ProcessedLyricsMapper;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.JpaProcessedLyricsRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -19,9 +21,15 @@ public class ProcessedLyricsPersistenceAdapter implements ProcessedLyricsReposit
 
     @Override
     public ProcessedLyrics save(ProcessedLyrics processedLyrics) {
-        ProcessedLyricsEntity entity = mapper.toEntity(processedLyrics);
-        ProcessedLyricsEntity saved = jpaRepository.save(entity);
-        return mapper.toDomain(saved);
+        try {
+            ProcessedLyricsEntity entity = mapper.toEntity(processedLyrics);
+            ProcessedLyricsEntity saved = jpaRepository.save(entity);
+            return mapper.toDomain(saved);
+        } catch (DataIntegrityViolationException ex) {
+            return jpaRepository.findByLyricsHash(processedLyrics.lyricsHash())
+                    .map(mapper::toDomain)
+                    .orElseThrow(() -> ex);
+        }
     }
 
     @Override
@@ -30,7 +38,8 @@ public class ProcessedLyricsPersistenceAdapter implements ProcessedLyricsReposit
     }
 
     @Override
-    public Optional<String> findBySongName(String songName) {
-        return jpaRepository.findBySongName(songName);
+    public Optional<LyricsAnalysis> findBySongName(String songName) {
+        return jpaRepository.findFirstBySongNameIgnoreCaseOrderByCreatedAtDesc(songName)
+                .map(entity -> new LyricsAnalysis(entity.getAnalysis()));
     }
 }

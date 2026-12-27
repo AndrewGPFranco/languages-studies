@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 public class ProcessedLyricsMapper {
 
     public ProcessedLyricsEntity toEntity(ProcessedLyrics domain) {
-        return new ProcessedLyricsEntity(
+        ProcessedLyricsEntity entity = new ProcessedLyricsEntity(
                 domain.songName(),
                 domain.analysis().content(),
                 domain.language(),
@@ -17,6 +17,10 @@ public class ProcessedLyricsMapper {
                 domain.lyricsHash(),
                 domain.username()
         );
+        entity.setId(domain.id());
+        entity.setCreatedAt(domain.createdAt());
+        entity.setUpdatedAt(domain.updatedAt());
+        return entity;
     }
 
     public ProcessedLyrics toDomain(ProcessedLyricsEntity entity) {
