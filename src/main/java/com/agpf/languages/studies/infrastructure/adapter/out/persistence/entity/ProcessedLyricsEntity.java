@@ -41,6 +41,6 @@ public class ProcessedLyricsEntity extends BaseEntity {
     @Column(name = "lyrics_hash", nullable = false, unique = true, updatable = false, length = 64)
     private String lyricsHash;
 
-    @Column(name = "username", nullable = false, updatable = false)
+    @Column(name = "username", nullable = false, updatable = false, length = 25)
     private String username;
 }
