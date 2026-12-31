@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.domain.port.in.cards;
+package com.agpf.languages.studies.application.command.cards;
 
 import com.agpf.languages.studies.domain.enums.LanguageType;
 import com.agpf.languages.studies.domain.enums.SourceCardType;

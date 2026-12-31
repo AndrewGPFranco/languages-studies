@@ -1,27 +1,34 @@
 package com.agpf.languages.studies.application.service.cards;
 
-import com.agpf.languages.studies.domain.model.cards.MemoryCard;
-import com.agpf.languages.studies.domain.port.in.cards.MemoryCardCommand;
-import com.agpf.languages.studies.domain.port.in.cards.MemoryCardUseCase;
-import com.agpf.languages.studies.domain.port.out.MemoryCardPort;
-import com.agpf.languages.studies.domain.port.out.repositories.cards.MemoryCardRepository;
+import com.agpf.languages.studies.application.command.cards.MemoryCardCommand;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.cards.MemoryCardEntity;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.cards.JpaMemoryCardRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 
-public class MemoryCardService implements MemoryCardUseCase {
+@Service
+@RequiredArgsConstructor
+public class MemoryCardService {
 
-    private final MemoryCardPort memoryCardPort;
-    private final MemoryCardRepository memoryCardRepository;
+    private final JpaMemoryCardRepository memoryCardRepository;
 
-    public MemoryCardService(MemoryCardPort memoryCardPort, MemoryCardRepository memoryCardRepository) {
-        this.memoryCardPort = memoryCardPort;
-        this.memoryCardRepository = memoryCardRepository;
-    }
-
-    @Override
-    public String addMemoryCard(MemoryCardCommand command) {
+    public MemoryCardEntity addMemoryCard(MemoryCardCommand command) {
         Objects.requireNonNull(command, "command não pode ser nulo.");
 
-        MemoryCard card = new MemoryCard();
+        MemoryCardEntity entity = new MemoryCardEntity(
+                0,
+                0,
+                0,
+                command.forStudies(),
+                command.originalText(),
+                command.translatedText(),
+                command.sourceCard(),
+                command.language(),
+                command.username()
+        );
+
+        return memoryCardRepository.save(entity);
     }
 }

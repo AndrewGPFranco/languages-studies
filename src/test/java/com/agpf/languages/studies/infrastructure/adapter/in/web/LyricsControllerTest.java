@@ -1,9 +1,9 @@
 package com.agpf.languages.studies.infrastructure.adapter.in.web;
 
+import com.agpf.languages.studies.application.command.lyrics.AnalyzeLyricsCommand;
+import com.agpf.languages.studies.application.service.lyrics.AnalyzeLyricsService;
 import com.agpf.languages.studies.domain.model.lyrics.Lyrics;
 import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
-import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsCommand;
-import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsUseCase;
 import com.agpf.languages.studies.infrastructure.adapter.in.web.rest.lyrics.LyricsController;
 import com.agpf.languages.studies.infrastructure.adapter.in.web.rest.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class LyricsControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private AnalyzeLyricsUseCase analyzeLyricsUseCase;
+    private AnalyzeLyricsService analyzeLyricsService;
 
     @Test
     void shouldReturnAnalysisJsonWhenPostingLyrics() throws Exception {
@@ -50,7 +50,7 @@ class LyricsControllerTest {
                 """;
         String expectedJson = "{\"blocos\":[{\"original\":\"Butterfly, fly away\"}]}";
 
-        when(analyzeLyricsUseCase.execute(command)).thenReturn(new LyricsAnalysis(expectedJson));
+        when(analyzeLyricsService.execute(command)).thenReturn(new LyricsAnalysis(expectedJson));
 
         mockMvc.perform(post("/api/v1/lyrics/analyze")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -59,7 +59,7 @@ class LyricsControllerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(expectedJson));
 
-        verify(analyzeLyricsUseCase).execute(command);
+        verify(analyzeLyricsService).execute(command);
     }
 
     @Test
@@ -77,13 +77,13 @@ class LyricsControllerTest {
                         .content(invalidRequestJson))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(analyzeLyricsUseCase);
+        verifyNoInteractions(analyzeLyricsService);
     }
 
     @Test
     void shouldReturnAnalysisJsonWhenSongExistsByQueryParam() throws Exception {
         String expectedJson = "{\"blocos\":[{\"original\":\"Back in black\"}]}";
-        when(analyzeLyricsUseCase.getLyricsBySongNameIfExists("AC/DC - Back in Black"))
+        when(analyzeLyricsService.getLyricsBySongNameIfExists("AC/DC - Back in Black"))
                 .thenReturn(Optional.of(new LyricsAnalysis(expectedJson)));
 
         mockMvc.perform(get("/api/v1/lyrics").param("songName", "AC/DC - Back in Black"))
@@ -94,7 +94,7 @@ class LyricsControllerTest {
 
     @Test
     void shouldReturnNotFoundWhenSongDoesNotExist() throws Exception {
-        when(analyzeLyricsUseCase.getLyricsBySongNameIfExists("Unknown Song"))
+        when(analyzeLyricsService.getLyricsBySongNameIfExists("Unknown Song"))
                 .thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/v1/lyrics").param("songName", "Unknown Song"))

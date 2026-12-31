@@ -1,23 +1,27 @@
 package com.agpf.languages.studies.application.service;
 
+import com.agpf.languages.studies.application.command.lyrics.AnalyzeLyricsCommand;
 import com.agpf.languages.studies.application.service.lyrics.AnalyzeLyricsService;
 import com.agpf.languages.studies.domain.enums.AiModelType;
 import com.agpf.languages.studies.domain.enums.LanguageType;
 import com.agpf.languages.studies.domain.model.lyrics.Lyrics;
 import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
-import com.agpf.languages.studies.domain.model.lyrics.ProcessedLyrics;
-import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsCommand;
 import com.agpf.languages.studies.domain.port.out.LyricsAnalyzerPort;
-import com.agpf.languages.studies.domain.port.out.repositories.lyrics.ProcessedLyricsRepository;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.lyrics.ProcessedLyricsEntity;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.lyrics.JpaProcessedLyricsRepository;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.dao.DataIntegrityViolationException;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class AnalyzeLyricsServiceTest {
 
@@ -26,43 +30,50 @@ class AnalyzeLyricsServiceTest {
         String expectedJson = "{\"blocos\":[]}";
         AtomicInteger analyzerCalls = new AtomicInteger();
         LyricsAnalyzerPort stubAnalyzer = stubAnalyzer(analyzerCalls, expectedJson);
-        InMemoryProcessedLyricsRepository repository = new InMemoryProcessedLyricsRepository();
-        AnalyzeLyricsService service = new AnalyzeLyricsService(stubAnalyzer, repository);
+        JpaProcessedLyricsRepository repository = mock(JpaProcessedLyricsRepository.class);
 
         AnalyzeLyricsCommand command = new AnalyzeLyricsCommand(
                 "Butterfly Fly Away",
                 new Lyrics("Butterfly, fly away"),
                 "andrew"
         );
+        String expectedHash = command.lyrics().sha256Hash(LanguageType.ENGLISH);
 
+        when(repository.findByLyricsHash(expectedHash)).thenReturn(Optional.empty());
+        when(repository.save(any(ProcessedLyricsEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        AnalyzeLyricsService service = new AnalyzeLyricsService(stubAnalyzer, repository);
         LyricsAnalysis result = service.execute(command);
 
         assertThat(result.content()).isEqualTo(expectedJson);
         assertThat(analyzerCalls.get()).isEqualTo(1);
 
-        String expectedHash = command.lyrics().sha256Hash(LanguageType.ENGLISH);
-        Optional<ProcessedLyrics> saved = repository.findByLyricsHash(expectedHash);
-        assertThat(saved).isPresent();
-        assertThat(saved.get().songName()).isEqualTo("Butterfly Fly Away");
-        assertThat(saved.get().aiModel()).isEqualTo(AiModelType.GEMINI);
-        assertThat(saved.get().analysis().content()).isEqualTo(expectedJson);
+        ArgumentCaptor<ProcessedLyricsEntity> captor = ArgumentCaptor.forClass(ProcessedLyricsEntity.class);
+        verify(repository).save(captor.capture());
+        ProcessedLyricsEntity saved = captor.getValue();
+        assertThat(saved.getSongName()).isEqualTo("Butterfly Fly Away");
+        assertThat(saved.getAiModel()).isEqualTo(AiModelType.GEMINI);
+        assertThat(saved.getLyricsHash()).isEqualTo(expectedHash);
+        assertThat(saved.getAnalysis()).isEqualTo(expectedJson);
     }
 
     @Test
     void shouldReturnCachedAnalysisWithoutCallingAnalyzerWhenHashExists() {
         AtomicInteger analyzerCalls = new AtomicInteger();
         LyricsAnalyzerPort stubAnalyzer = stubAnalyzer(analyzerCalls, "{\"blocos\":[{\"original\":\"new\"}]}");
-        InMemoryProcessedLyricsRepository repository = new InMemoryProcessedLyricsRepository();
+        JpaProcessedLyricsRepository repository = mock(JpaProcessedLyricsRepository.class);
+
         Lyrics lyrics = new Lyrics("Butterfly, fly away");
         String hash = lyrics.sha256Hash(LanguageType.ENGLISH);
-        repository.save(ProcessedLyrics.create(
+        ProcessedLyricsEntity cached = new ProcessedLyricsEntity(
                 "Butterfly Fly Away",
-                new LyricsAnalysis("{\"blocos\":[{\"original\":\"cached\"}]}"),
+                "{\"blocos\":[{\"original\":\"cached\"}]}",
                 LanguageType.ENGLISH,
                 AiModelType.GEMINI,
                 hash,
                 "andrew"
-        ));
+        );
+        when(repository.findByLyricsHash(hash)).thenReturn(Optional.of(cached));
 
         AnalyzeLyricsService service = new AnalyzeLyricsService(stubAnalyzer, repository);
         AnalyzeLyricsCommand command = new AnalyzeLyricsCommand(
@@ -78,17 +89,50 @@ class AnalyzeLyricsServiceTest {
     }
 
     @Test
-    void shouldFindExistingAnalysisBySongNameCaseInsensitively() {
-        InMemoryProcessedLyricsRepository repository = new InMemoryProcessedLyricsRepository();
-        Lyrics lyrics = new Lyrics("Butterfly, fly away");
-        repository.save(ProcessedLyrics.create(
+    void shouldReturnExistingRecordWhenSaveHitsUniqueConstraintRaceCondition() {
+        LyricsAnalyzerPort stubAnalyzer = stubAnalyzer(new AtomicInteger(), "{\"blocos\":[{\"original\":\"new\"}]}");
+        JpaProcessedLyricsRepository repository = mock(JpaProcessedLyricsRepository.class);
+
+        AnalyzeLyricsCommand command = new AnalyzeLyricsCommand(
                 "Butterfly Fly Away",
-                new LyricsAnalysis("{\"blocos\":[{\"original\":\"cached\"}]}"),
+                new Lyrics("Butterfly, fly away"),
+                "andrew"
+        );
+        String hash = command.lyrics().sha256Hash(LanguageType.ENGLISH);
+        ProcessedLyricsEntity existing = new ProcessedLyricsEntity(
+                "Butterfly Fly Away",
+                "{\"blocos\":[{\"original\":\"existing\"}]}",
                 LanguageType.ENGLISH,
                 AiModelType.GEMINI,
-                lyrics.sha256Hash(LanguageType.ENGLISH),
+                hash,
+                "other"
+        );
+
+        when(repository.findByLyricsHash(hash))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(existing));
+        when(repository.save(any(ProcessedLyricsEntity.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate key"));
+
+        AnalyzeLyricsService service = new AnalyzeLyricsService(stubAnalyzer, repository);
+        LyricsAnalysis result = service.execute(command);
+
+        assertThat(result.content()).isEqualTo("{\"blocos\":[{\"original\":\"existing\"}]}");
+    }
+
+    @Test
+    void shouldFindExistingAnalysisBySongNameCaseInsensitively() {
+        JpaProcessedLyricsRepository repository = mock(JpaProcessedLyricsRepository.class);
+        ProcessedLyricsEntity entity = new ProcessedLyricsEntity(
+                "Butterfly Fly Away",
+                "{\"blocos\":[{\"original\":\"cached\"}]}",
+                LanguageType.ENGLISH,
+                AiModelType.GEMINI,
+                "a".repeat(64),
                 "andrew"
-        ));
+        );
+        when(repository.findFirstBySongNameIgnoreCaseOrderByCreatedAtDesc("butterfly fly away"))
+                .thenReturn(Optional.of(entity));
 
         AnalyzeLyricsService service = new AnalyzeLyricsService(
                 stubAnalyzer(new AtomicInteger(), "{\"blocos\":[]}"),
@@ -108,7 +152,7 @@ class AnalyzeLyricsServiceTest {
     void shouldRejectNullCommandAndInvalidCommandFieldsBeforeCallingAnalyzer() {
         AnalyzeLyricsService service = new AnalyzeLyricsService(
                 stubAnalyzer(new AtomicInteger(), "{\"blocos\":[]}"),
-                new InMemoryProcessedLyricsRepository()
+                mock(JpaProcessedLyricsRepository.class)
         );
 
         assertThatThrownBy(() -> service.execute(null)).isInstanceOf(NullPointerException.class);
@@ -135,28 +179,5 @@ class AnalyzeLyricsServiceTest {
                 return AiModelType.GEMINI;
             }
         };
-    }
-
-    private static class InMemoryProcessedLyricsRepository implements ProcessedLyricsRepository {
-        private final Map<String, ProcessedLyrics> storage = new HashMap<>();
-
-        @Override
-        public ProcessedLyrics save(ProcessedLyrics processedLyrics) {
-            storage.put(processedLyrics.lyricsHash(), processedLyrics);
-            return processedLyrics;
-        }
-
-        @Override
-        public Optional<ProcessedLyrics> findByLyricsHash(String lyricsHash) {
-            return Optional.ofNullable(storage.get(lyricsHash));
-        }
-
-        @Override
-        public Optional<LyricsAnalysis> findBySongName(String songName) {
-            return storage.values().stream()
-                    .filter(item -> item.songName().equalsIgnoreCase(songName))
-                    .map(ProcessedLyrics::analysis)
-                    .findFirst();
-        }
     }
 }

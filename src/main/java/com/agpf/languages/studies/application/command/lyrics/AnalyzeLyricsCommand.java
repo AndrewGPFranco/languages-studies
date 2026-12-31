@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.domain.port.in.lyrics;
+package com.agpf.languages.studies.application.command.lyrics;
 
 import com.agpf.languages.studies.domain.model.lyrics.Lyrics;
 
