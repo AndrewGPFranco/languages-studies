@@ -1,6 +1,7 @@
 package com.agpf.languages.studies.domain.model;
 
 import com.agpf.languages.studies.domain.enums.LanguageType;
+import com.agpf.languages.studies.domain.model.lyrics.Lyrics;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

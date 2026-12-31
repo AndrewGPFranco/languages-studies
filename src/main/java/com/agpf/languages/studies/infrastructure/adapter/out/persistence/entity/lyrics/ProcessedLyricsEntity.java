@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity;
+package com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.lyrics;
 
 import com.agpf.languages.studies.domain.enums.AiModelType;
 import com.agpf.languages.studies.domain.enums.LanguageType;

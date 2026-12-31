@@ -1,8 +1,8 @@
-package com.agpf.languages.studies.domain.model;
+package com.agpf.languages.studies.domain.model.lyrics;
 
 import com.agpf.languages.studies.domain.enums.AiModelType;
 import com.agpf.languages.studies.domain.enums.LanguageType;
-import com.agpf.languages.studies.domain.port.in.AnalyzeLyricsCommand;
+import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsCommand;
 
 import java.time.Instant;
 import java.util.Objects;

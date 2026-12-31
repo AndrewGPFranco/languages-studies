@@ -1,9 +1,11 @@
 package com.agpf.languages.studies.infrastructure.adapter.in.web;
 
-import com.agpf.languages.studies.domain.model.Lyrics;
-import com.agpf.languages.studies.domain.model.LyricsAnalysis;
-import com.agpf.languages.studies.domain.port.in.AnalyzeLyricsCommand;
-import com.agpf.languages.studies.domain.port.in.AnalyzeLyricsUseCase;
+import com.agpf.languages.studies.domain.model.lyrics.Lyrics;
+import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
+import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsCommand;
+import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsUseCase;
+import com.agpf.languages.studies.infrastructure.adapter.in.web.rest.lyrics.LyricsController;
+import com.agpf.languages.studies.infrastructure.adapter.in.web.rest.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

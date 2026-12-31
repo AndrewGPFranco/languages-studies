@@ -1,8 +1,8 @@
-package com.agpf.languages.studies.infrastructure.adapter.in.web;
+package com.agpf.languages.studies.infrastructure.adapter.in.web.rest.lyrics;
 
-import com.agpf.languages.studies.domain.model.LyricsAnalysis;
-import com.agpf.languages.studies.domain.port.in.AnalyzeLyricsUseCase;
-import com.agpf.languages.studies.infrastructure.adapter.in.web.dto.AnalyzeLyricsRequest;
+import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
+import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsUseCase;
+import com.agpf.languages.studies.infrastructure.adapter.in.web.dto.lyrics.AnalyzeLyricsRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

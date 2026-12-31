@@ -1,8 +1,8 @@
 package com.agpf.languages.studies.infrastructure.adapter.out.persistence.mapper;
 
-import com.agpf.languages.studies.domain.model.LyricsAnalysis;
-import com.agpf.languages.studies.domain.model.ProcessedLyrics;
-import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.ProcessedLyricsEntity;
+import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
+import com.agpf.languages.studies.domain.model.lyrics.ProcessedLyrics;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.lyrics.ProcessedLyricsEntity;
 import org.springframework.stereotype.Component;
 
 @Component

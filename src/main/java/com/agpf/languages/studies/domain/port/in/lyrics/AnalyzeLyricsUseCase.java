@@ -1,6 +1,6 @@
-package com.agpf.languages.studies.domain.port.in;
+package com.agpf.languages.studies.domain.port.in.lyrics;
 
-import com.agpf.languages.studies.domain.model.LyricsAnalysis;
+import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
 
 import java.util.Optional;
 

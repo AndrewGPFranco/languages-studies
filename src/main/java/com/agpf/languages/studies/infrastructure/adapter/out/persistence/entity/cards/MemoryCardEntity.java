@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity;
+package com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.cards;
 
 import com.agpf.languages.studies.domain.enums.LanguageType;
 import com.agpf.languages.studies.domain.enums.SourceCardType;

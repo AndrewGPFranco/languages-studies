@@ -2,11 +2,11 @@ package com.agpf.languages.studies.infrastructure.adapter.out.persistence;
 
 import com.agpf.languages.studies.domain.enums.AiModelType;
 import com.agpf.languages.studies.domain.enums.LanguageType;
-import com.agpf.languages.studies.domain.model.LyricsAnalysis;
-import com.agpf.languages.studies.domain.model.ProcessedLyrics;
-import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.ProcessedLyricsEntity;
+import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
+import com.agpf.languages.studies.domain.model.lyrics.ProcessedLyrics;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.lyrics.ProcessedLyricsEntity;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.mapper.ProcessedLyricsMapper;
-import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.JpaProcessedLyricsRepository;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.lyrics.JpaProcessedLyricsRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 

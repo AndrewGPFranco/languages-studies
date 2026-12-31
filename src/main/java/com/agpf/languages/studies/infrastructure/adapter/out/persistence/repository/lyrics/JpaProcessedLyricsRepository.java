@@ -1,6 +1,6 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository;
+package com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.lyrics;
 
-import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.ProcessedLyricsEntity;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.lyrics.ProcessedLyricsEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

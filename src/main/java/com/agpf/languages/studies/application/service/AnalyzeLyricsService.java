@@ -1,12 +1,12 @@
 package com.agpf.languages.studies.application.service;
 
 import com.agpf.languages.studies.domain.enums.LanguageType;
-import com.agpf.languages.studies.domain.model.LyricsAnalysis;
-import com.agpf.languages.studies.domain.model.ProcessedLyrics;
-import com.agpf.languages.studies.domain.port.in.AnalyzeLyricsCommand;
-import com.agpf.languages.studies.domain.port.in.AnalyzeLyricsUseCase;
+import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
+import com.agpf.languages.studies.domain.model.lyrics.ProcessedLyrics;
+import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsCommand;
+import com.agpf.languages.studies.domain.port.in.lyrics.AnalyzeLyricsUseCase;
 import com.agpf.languages.studies.domain.port.out.LyricsAnalyzerPort;
-import com.agpf.languages.studies.domain.port.out.repositories.ProcessedLyricsRepository;
+import com.agpf.languages.studies.domain.port.out.repositories.lyrics.ProcessedLyricsRepository;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;

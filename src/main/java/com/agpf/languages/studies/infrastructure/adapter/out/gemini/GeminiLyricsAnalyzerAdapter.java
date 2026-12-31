@@ -1,8 +1,8 @@
 package com.agpf.languages.studies.infrastructure.adapter.out.gemini;
 
 import com.agpf.languages.studies.domain.enums.AiModelType;
-import com.agpf.languages.studies.domain.model.Lyrics;
-import com.agpf.languages.studies.domain.model.LyricsAnalysis;
+import com.agpf.languages.studies.domain.model.lyrics.Lyrics;
+import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
 import com.agpf.languages.studies.domain.port.out.LyricsAnalyzerPort;
 import com.agpf.languages.studies.infrastructure.adapter.out.gemini.vo.GeminiRequestVO;
 import com.agpf.languages.studies.infrastructure.adapter.out.gemini.vo.GeminiResponseVO;

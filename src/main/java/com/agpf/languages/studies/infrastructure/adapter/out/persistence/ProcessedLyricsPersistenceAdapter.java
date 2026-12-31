@@ -1,11 +1,11 @@
 package com.agpf.languages.studies.infrastructure.adapter.out.persistence;
 
-import com.agpf.languages.studies.domain.model.LyricsAnalysis;
-import com.agpf.languages.studies.domain.model.ProcessedLyrics;
-import com.agpf.languages.studies.domain.port.out.repositories.ProcessedLyricsRepository;
-import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.ProcessedLyricsEntity;
+import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
+import com.agpf.languages.studies.domain.model.lyrics.ProcessedLyrics;
+import com.agpf.languages.studies.domain.port.out.repositories.lyrics.ProcessedLyricsRepository;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.lyrics.ProcessedLyricsEntity;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.mapper.ProcessedLyricsMapper;
-import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.JpaProcessedLyricsRepository;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.lyrics.JpaProcessedLyricsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
