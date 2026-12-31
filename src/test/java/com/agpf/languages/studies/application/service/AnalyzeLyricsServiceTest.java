@@ -1,5 +1,6 @@
 package com.agpf.languages.studies.application.service;
 
+import com.agpf.languages.studies.application.service.lyrics.AnalyzeLyricsService;
 import com.agpf.languages.studies.domain.enums.AiModelType;
 import com.agpf.languages.studies.domain.enums.LanguageType;
 import com.agpf.languages.studies.domain.model.lyrics.Lyrics;

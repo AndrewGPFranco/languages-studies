@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.application.service;
+package com.agpf.languages.studies.application.service.lyrics;
 
 import com.agpf.languages.studies.domain.enums.LanguageType;
 import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
