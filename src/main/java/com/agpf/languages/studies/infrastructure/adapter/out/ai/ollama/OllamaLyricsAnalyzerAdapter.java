@@ -1,12 +1,12 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.ia.ollama;
+package com.agpf.languages.studies.infrastructure.adapter.out.ai.ollama;
 
 import com.agpf.languages.studies.domain.enums.AiModelType;
 import com.agpf.languages.studies.domain.model.lyrics.Lyrics;
 import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
 import com.agpf.languages.studies.domain.port.out.LyricsAnalyzerPort;
-import com.agpf.languages.studies.infrastructure.adapter.out.ia.AbstractAdapterIA;
-import com.agpf.languages.studies.infrastructure.adapter.out.ia.ollama.vo.OllamaRequestVO;
-import com.agpf.languages.studies.infrastructure.adapter.out.ia.ollama.vo.OllamaResponseVO;
+import com.agpf.languages.studies.infrastructure.adapter.out.ai.AbstractAiAdapter;
+import com.agpf.languages.studies.infrastructure.adapter.out.ai.ollama.vo.OllamaRequestVO;
+import com.agpf.languages.studies.infrastructure.adapter.out.ai.ollama.vo.OllamaResponseVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -24,7 +24,7 @@ import java.time.Duration;
 @Slf4j
 @Component
 @ConditionalOnProperty(name = "ia.local", havingValue = "true")
-public class OllamaLyricsAnalyzerAdapter extends AbstractAdapterIA implements LyricsAnalyzerPort {
+public class OllamaLyricsAnalyzerAdapter extends AbstractAiAdapter implements LyricsAnalyzerPort {
 
     private static final OllamaRequestVO.FormatSchema FORMAT_SCHEMA_TRANSLATE = OllamaRequestVO.translateSchema();
     private static final OllamaRequestVO.FormatSchema FORMAT_SCHEMA_LYRICS = OllamaRequestVO.lyricsAnalysisSchema();
@@ -39,7 +39,7 @@ public class OllamaLyricsAnalyzerAdapter extends AbstractAdapterIA implements Ly
         this.ollamaProperties = ollamaProperties;
     }
 
-    private void validProperties() {
+    private void validateProperties() {
         if (ollamaProperties.url() == null || ollamaProperties.url().isBlank())
             throw new IllegalStateException("A propriedade ollama.url não está configurada.");
 
@@ -58,7 +58,7 @@ public class OllamaLyricsAnalyzerAdapter extends AbstractAdapterIA implements Ly
             multiplier = 2
     )
     public LyricsAnalysis analyze(Lyrics lyrics, String songName) {
-        validProperties();
+        validateProperties();
 
         OllamaRequestVO request = OllamaRequestVO.of(
                 ollamaProperties.model(),
@@ -107,13 +107,13 @@ public class OllamaLyricsAnalyzerAdapter extends AbstractAdapterIA implements Ly
             delay = 1000,
             multiplier = 2
     )
-    public String translateExcerpt(String excertpt) {
-        validProperties();
+    public String translateExcerpt(String excerpt) {
+        validateProperties();
 
         OllamaRequestVO request = OllamaRequestVO.of(
                 ollamaProperties.model(),
                 TRANSLATE_INSTRUCTION,
-                excertpt,
+                excerpt,
                 FORMAT_SCHEMA_TRANSLATE
         );
 

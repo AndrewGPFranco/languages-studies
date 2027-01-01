@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-public record OutputMemoryCard(
+public record MemoryCardOutput(
         UUID id,
         String originalText,
         String translatedText,
@@ -21,10 +21,10 @@ public record OutputMemoryCard(
         Instant createdAt
 ) {
 
-    public static OutputMemoryCard from(MemoryCardEntity entity) {
+    public static MemoryCardOutput from(MemoryCardEntity entity) {
         Objects.requireNonNull(entity, "entity não pode ser nula.");
 
-        return new OutputMemoryCard(
+        return new MemoryCardOutput(
                 entity.getId(),
                 entity.getOriginalText(),
                 entity.getTranslatedText(),

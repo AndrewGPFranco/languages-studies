@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.ia.ollama.vo;
+package com.agpf.languages.studies.infrastructure.adapter.out.ai.ollama.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

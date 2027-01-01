@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.ia.gemini.vo;
+package com.agpf.languages.studies.infrastructure.adapter.out.ai.gemini.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -81,6 +81,13 @@ public record GeminiRequestVO(
         return ResponseSchema.object(
                 Map.of("blocos", ResponseSchema.array(blockSchema)),
                 List.of("blocos")
+        );
+    }
+
+    public static ResponseSchema translateSchema() {
+        return ResponseSchema.object(
+                Map.of("traducao", ResponseSchema.string()),
+                List.of("traducao")
         );
     }
 }

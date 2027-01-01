@@ -1,12 +1,19 @@
 package com.agpf.languages.studies.infrastructure.adapter.in.web.rest.cards;
 
-import com.agpf.languages.studies.application.output.cards.OutputMemoryCard;
+import com.agpf.languages.studies.application.command.cards.MemoryCardAnswerCommand;
+import com.agpf.languages.studies.application.output.cards.MemoryCardOutput;
 import com.agpf.languages.studies.application.service.cards.MemoryCardService;
-import com.agpf.languages.studies.infrastructure.adapter.in.web.dto.cards.AnswersMemoryCardsRequest;
+import com.agpf.languages.studies.infrastructure.adapter.in.web.dto.cards.MemoryCardAnswerRequest;
 import com.agpf.languages.studies.infrastructure.adapter.in.web.dto.cards.MemoryCardRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -26,18 +33,28 @@ public class MemoryCardController {
     }
 
     @GetMapping(value = "/cards")
-    public ResponseEntity<List<OutputMemoryCard>> getMemoryCards(@RequestParam int pageSize, @RequestParam int currentPage) {
+    public ResponseEntity<List<MemoryCardOutput>> getMemoryCards(@RequestParam int pageSize, @RequestParam int currentPage) {
         return ResponseEntity.ok().body(memoryCardService.getMemoryCards(pageSize, currentPage));
     }
 
     @GetMapping(value = "/cards-tests")
-    public ResponseEntity<List<OutputMemoryCard>> getMemoryCardsForTestsOfMemory(@RequestParam int pageSize) {
-        return ResponseEntity.ok().body(memoryCardService.getMemoryCardsForTestsOfMemory(pageSize));
+    public ResponseEntity<List<MemoryCardOutput>> getMemoryCardsForTest(@RequestParam int pageSize) {
+        return ResponseEntity.ok().body(memoryCardService.getMemoryCardsForTest(pageSize));
     }
 
     @PutMapping(value = "/cards-tests-answers")
-    public ResponseEntity<String> answersOfTestsMemory(@RequestBody List<AnswersMemoryCardsRequest> requests) {
-        return ResponseEntity.ok().body(memoryCardService.answersOfTestsMemory(requests));
-    }
+    public ResponseEntity<String> saveTestAnswers(@RequestBody List<MemoryCardAnswerRequest> requests) {
+        if (requests == null)
+            throw new IllegalArgumentException("O corpo da requisição não pode ser nulo.");
 
+        List<MemoryCardAnswerCommand> commands = requests.stream()
+                .map(request -> {
+                    if (request == null)
+                        throw new IllegalArgumentException("Item da lista de respostas não pode ser nulo.");
+                    return request.toCommand();
+                })
+                .toList();
+
+        return ResponseEntity.ok().body(memoryCardService.saveTestAnswers(commands));
+    }
 }

@@ -27,8 +27,8 @@ public class LyricsController {
     }
 
     @GetMapping(value = "/translate-excerpt")
-    public ResponseEntity<String> translateExcerpt(@RequestParam String excertpt) {
-        return ResponseEntity.ok().body(analyzeLyricsService.translateExcerpt(excertpt));
+    public ResponseEntity<String> translateExcerpt(@RequestParam String excerpt) {
+        return ResponseEntity.ok().body(analyzeLyricsService.translateExcerpt(excerpt));
     }
 
     @GetMapping(value = "/get-lyrics")

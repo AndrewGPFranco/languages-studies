@@ -72,12 +72,15 @@ public class AnalyzeLyricsService {
         return value == null ? "" : value.replaceAll("[\\r\\n]", " ");
     }
 
-    public String translateExcerpt(String excertpt) {
-        return lyricsAnalyzerPort.translateExcerpt(excertpt);
+    public String translateExcerpt(String excerpt) {
+        if (excerpt == null || excerpt.isBlank())
+            throw new IllegalArgumentException("O trecho para tradução não pode ser vazio.");
+
+        return lyricsAnalyzerPort.translateExcerpt(excerpt.trim());
     }
 
     public List<String> getTranslatedLyrics(int size, int page) {
         PageRequest pageRequest = PageRequest.of(page, size);
-        return processedLyricsRepository.findBySongName(pageRequest);
+        return processedLyricsRepository.findAllSongNames(pageRequest);
     }
 }

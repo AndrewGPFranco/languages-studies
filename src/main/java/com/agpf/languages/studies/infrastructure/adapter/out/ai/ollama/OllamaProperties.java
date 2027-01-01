@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.ia.ollama;
+package com.agpf.languages.studies.infrastructure.adapter.out.ai.ollama;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

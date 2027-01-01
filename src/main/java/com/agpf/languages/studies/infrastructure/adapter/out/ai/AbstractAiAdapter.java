@@ -1,8 +1,8 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.ia;
+package com.agpf.languages.studies.infrastructure.adapter.out.ai;
 
 import java.time.Duration;
 
-public abstract class AbstractAdapterIA {
+public abstract class AbstractAiAdapter {
 
     protected static final String SYSTEM_INSTRUCTION = """
             Você é um professor de inglês focado em listening para alunos brasileiros.
@@ -45,5 +45,4 @@ public abstract class AbstractAdapterIA {
 
         return String.format("%d ms", duration.toMillis());
     }
-
 }

@@ -166,6 +166,19 @@ class AnalyzeLyricsServiceTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
+    @Test
+    void shouldRejectBlankOrNullExcerptBeforeCallingAnalyzer() {
+        AtomicInteger analyzerCalls = new AtomicInteger();
+        AnalyzeLyricsService service = new AnalyzeLyricsService(
+                stubAnalyzer(analyzerCalls, "{\"blocos\":[]}"),
+                mock(JpaProcessedLyricsRepository.class)
+        );
+
+        assertThatThrownBy(() -> service.translateExcerpt(null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.translateExcerpt("   ")).isInstanceOf(IllegalArgumentException.class);
+        assertThat(analyzerCalls.get()).isZero();
+    }
+
     private static LyricsAnalyzerPort stubAnalyzer(AtomicInteger calls, String responseJson) {
         return new LyricsAnalyzerPort() {
             @Override
@@ -180,8 +193,9 @@ class AnalyzeLyricsServiceTest {
             }
 
             @Override
-            public String translateExcerpt(String excertpt) {
-                return "";
+            public String translateExcerpt(String excerpt) {
+                calls.incrementAndGet();
+                return "tradução";
             }
         };
     }

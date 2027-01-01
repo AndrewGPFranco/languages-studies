@@ -10,5 +10,5 @@ public interface LyricsAnalyzerPort {
 
     AiModelType modelType();
 
-    String translateExcerpt(String excertpt);
+    String translateExcerpt(String excerpt);
 }
