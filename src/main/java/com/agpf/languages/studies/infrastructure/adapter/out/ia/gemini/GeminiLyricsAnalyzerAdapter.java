@@ -1,13 +1,15 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.gemini;
+package com.agpf.languages.studies.infrastructure.adapter.out.ia.gemini;
 
 import com.agpf.languages.studies.domain.enums.AiModelType;
 import com.agpf.languages.studies.domain.model.lyrics.Lyrics;
 import com.agpf.languages.studies.domain.model.lyrics.LyricsAnalysis;
 import com.agpf.languages.studies.domain.port.out.LyricsAnalyzerPort;
-import com.agpf.languages.studies.infrastructure.adapter.out.gemini.vo.GeminiRequestVO;
-import com.agpf.languages.studies.infrastructure.adapter.out.gemini.vo.GeminiResponseVO;
+import com.agpf.languages.studies.infrastructure.adapter.out.ia.AbstractAdapterIA;
+import com.agpf.languages.studies.infrastructure.adapter.out.ia.gemini.vo.GeminiRequestVO;
+import com.agpf.languages.studies.infrastructure.adapter.out.ia.gemini.vo.GeminiResponseVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
@@ -22,27 +24,8 @@ import java.time.Duration;
 
 @Slf4j
 @Component
-public class GeminiLyricsAnalyzerAdapter implements LyricsAnalyzerPort {
-
-    private static final String SYSTEM_INSTRUCTION = """
-            Você é um professor de inglês focado em listening para alunos brasileiros.
-            Analise a letra de música fornecida agrupando-a por estrofes (em vez de um bloco por linha).
-            Seja conciso e direto: use frases curtas na tradução natural para o português do Brasil,
-            destaque apenas expressões idiomáticas, gírias ou phrasal verbs relevantes e dê uma
-            dica prática e objetiva de escuta (connected speech, reduções, flap T ou pronúncia difícil).
-
-            Responda exclusivamente em JSON válido seguindo exatamente esta estrutura:
-            {
-              "blocos": [
-                {
-                  "original": "estrofe original em inglês",
-                  "traducao": "tradução natural e direta em português",
-                  "expressao": "explicação breve de expressões ou vocabulário do trecho",
-                  "dica_escuta": "dica curta e prática de listening para brasileiros"
-                }
-              ]
-            }
-            """;
+@ConditionalOnProperty(name = "ia.local", havingValue = "false", matchIfMissing = true)
+public class GeminiLyricsAnalyzerAdapter extends AbstractAdapterIA implements LyricsAnalyzerPort {
 
     private static final GeminiRequestVO.ResponseSchema RESPONSE_SCHEMA = GeminiRequestVO.lyricsAnalysisSchema();
 
@@ -111,15 +94,4 @@ public class GeminiLyricsAnalyzerAdapter implements LyricsAnalyzerPort {
         return AiModelType.GEMINI;
     }
 
-    private static String sanitizeForLog(String value) {
-        return value == null ? "" : value.replaceAll("[\\r\\n]", " ");
-    }
-
-    private static String formatElapsed(Duration duration) {
-        long totalSeconds = duration.toSeconds();
-        if (totalSeconds >= 60)
-            return String.format("%dm %ds", totalSeconds / 60, totalSeconds % 60);
-
-        return String.format("%d ms", duration.toMillis());
-    }
 }

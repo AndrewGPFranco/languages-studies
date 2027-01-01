@@ -17,6 +17,12 @@ public class RestClientConfig {
         return RestClient.builder().requestFactory(createRequestFactory()).build();
     }
 
+    @Bean
+    @Qualifier("restClientOllama")
+    public RestClient restClientOllama() {
+        return RestClient.builder().requestFactory(createRequestFactory()).build();
+    }
+
     private JdkClientHttpRequestFactory createRequestFactory() {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory();
         // Pensar melhor pois se for algo em tempo real, com o free tier não é tão rápido.

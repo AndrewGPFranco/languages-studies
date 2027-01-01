@@ -1,4 +1,4 @@
-package com.agpf.languages.studies.infrastructure.adapter.out.gemini.vo;
+package com.agpf.languages.studies.infrastructure.adapter.out.ia.gemini.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

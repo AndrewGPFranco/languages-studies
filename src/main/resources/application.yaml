@@ -14,3 +14,8 @@ spring:
 gemini:
   api-key: ${GEMINI_KEY:${GEMINI_API_KEY:}}
   url: https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent
+ollama:
+  url: http://localhost:11434/api/chat
+  model: qwen2.5:7b
+ia:
+  local: true
