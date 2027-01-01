@@ -26,7 +26,8 @@ import java.time.Duration;
 @ConditionalOnProperty(name = "ia.local", havingValue = "true")
 public class OllamaLyricsAnalyzerAdapter extends AbstractAdapterIA implements LyricsAnalyzerPort {
 
-    private static final OllamaRequestVO.FormatSchema FORMAT_SCHEMA = OllamaRequestVO.lyricsAnalysisSchema();
+    private static final OllamaRequestVO.FormatSchema FORMAT_SCHEMA_TRANSLATE = OllamaRequestVO.translateSchema();
+    private static final OllamaRequestVO.FormatSchema FORMAT_SCHEMA_LYRICS = OllamaRequestVO.lyricsAnalysisSchema();
 
     private final RestClient restClient;
     private final JsonMapper jsonMapper;
@@ -36,6 +37,14 @@ public class OllamaLyricsAnalyzerAdapter extends AbstractAdapterIA implements Ly
         this.restClient = restClient;
         this.jsonMapper = jsonMapper;
         this.ollamaProperties = ollamaProperties;
+    }
+
+    private void validProperties() {
+        if (ollamaProperties.url() == null || ollamaProperties.url().isBlank())
+            throw new IllegalStateException("A propriedade ollama.url não está configurada.");
+
+        if (ollamaProperties.model() == null || ollamaProperties.model().isBlank())
+            throw new IllegalStateException("A propriedade ollama.model não está configurada.");
     }
 
     @Override
@@ -49,17 +58,13 @@ public class OllamaLyricsAnalyzerAdapter extends AbstractAdapterIA implements Ly
             multiplier = 2
     )
     public LyricsAnalysis analyze(Lyrics lyrics, String songName) {
-        if (ollamaProperties.url() == null || ollamaProperties.url().isBlank())
-            throw new IllegalStateException("A propriedade ollama.url não está configurada.");
-
-        if (ollamaProperties.model() == null || ollamaProperties.model().isBlank())
-            throw new IllegalStateException("A propriedade ollama.model não está configurada.");
+        validProperties();
 
         OllamaRequestVO request = OllamaRequestVO.of(
                 ollamaProperties.model(),
                 SYSTEM_INSTRUCTION,
                 lyrics.content(),
-                FORMAT_SCHEMA
+                FORMAT_SCHEMA_LYRICS
         );
 
         long startNanos = System.nanoTime();
@@ -90,5 +95,49 @@ public class OllamaLyricsAnalyzerAdapter extends AbstractAdapterIA implements Ly
     @Override
     public AiModelType modelType() {
         return AiModelType.OLLAMA;
+    }
+
+    @Override
+    @Retryable(
+            includes = {
+                    HttpServerErrorException.class,
+                    ResourceAccessException.class
+            },
+            maxRetries = 3,
+            delay = 1000,
+            multiplier = 2
+    )
+    public String translateExcerpt(String excertpt) {
+        validProperties();
+
+        OllamaRequestVO request = OllamaRequestVO.of(
+                ollamaProperties.model(),
+                TRANSLATE_INSTRUCTION,
+                excertpt,
+                FORMAT_SCHEMA_TRANSLATE
+        );
+
+        long startNanos = System.nanoTime();
+        log.info("Iniciando tradução via Ollama ({})", ollamaProperties.model());
+
+        OllamaResponseVO response = restClient.post()
+                .uri(ollamaProperties.url())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .body(OllamaResponseVO.class);
+
+        Duration elapsed = Duration.ofNanos(System.nanoTime() - startNanos);
+        log.info("Chamada de tradução à API do Ollama levou: {}", formatElapsed(elapsed));
+
+        if (response == null)
+            throw new IllegalStateException("Resposta nula recebida da API do Ollama.");
+
+        JsonNode validatedJson = jsonMapper.readTree(response.content());
+        JsonNode traducao = validatedJson.get("traducao");
+        if (traducao == null || !traducao.isString() || traducao.asString().isBlank())
+            throw new IllegalStateException("Resposta do Ollama não contém o campo 'traducao' válido.");
+
+        return traducao.asString();
     }
 }

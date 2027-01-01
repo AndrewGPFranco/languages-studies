@@ -178,6 +178,11 @@ class AnalyzeLyricsServiceTest {
             public AiModelType modelType() {
                 return AiModelType.GEMINI;
             }
+
+            @Override
+            public String translateExcerpt(String excertpt) {
+                return "";
+            }
         };
     }
 }

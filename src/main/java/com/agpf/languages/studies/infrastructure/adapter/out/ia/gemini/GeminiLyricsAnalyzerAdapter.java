@@ -94,4 +94,9 @@ public class GeminiLyricsAnalyzerAdapter extends AbstractAdapterIA implements Ly
         return AiModelType.GEMINI;
     }
 
+    @Override
+    public String translateExcerpt(String excertpt) {
+        return "";
+    }
+
 }

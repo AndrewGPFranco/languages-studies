@@ -9,4 +9,6 @@ public interface LyricsAnalyzerPort {
     LyricsAnalysis analyze(Lyrics lyrics, String songName);
 
     AiModelType modelType();
+
+    String translateExcerpt(String excertpt);
 }

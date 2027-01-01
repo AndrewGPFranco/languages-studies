@@ -9,8 +9,10 @@ import com.agpf.languages.studies.infrastructure.adapter.out.persistence.reposit
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -68,5 +70,14 @@ public class AnalyzeLyricsService {
 
     private static String sanitizeForLog(String value) {
         return value == null ? "" : value.replaceAll("[\\r\\n]", " ");
+    }
+
+    public String translateExcerpt(String excertpt) {
+        return lyricsAnalyzerPort.translateExcerpt(excertpt);
+    }
+
+    public List<String> getTranslatedLyrics(int size, int page) {
+        PageRequest pageRequest = PageRequest.of(page, size);
+        return processedLyricsRepository.findBySongName(pageRequest);
     }
 }

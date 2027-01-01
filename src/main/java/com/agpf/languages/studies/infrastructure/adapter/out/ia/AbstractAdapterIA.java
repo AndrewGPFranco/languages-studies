@@ -24,6 +24,16 @@ public abstract class AbstractAdapterIA {
             }
             """;
 
+    protected static final String TRANSLATE_INSTRUCTION = """
+            Você é um tradutor especializado em inglês e português do Brasil.
+            Traduza o trecho ou palavra fornecido para o português do Brasil de forma natural e direta, sem explicações extras.
+
+            Responda exclusivamente em JSON válido seguindo exatamente esta estrutura:
+            {
+              "traducao": "tradução natural do trecho ou palavra"
+            }
+            """;
+
     protected static String sanitizeForLog(String value) {
         return value == null ? "" : value.replaceAll("[\\r\\n]", " ");
     }

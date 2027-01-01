@@ -52,6 +52,13 @@ public record OllamaRequestVO(
         );
     }
 
+    public static FormatSchema translateSchema() {
+        return FormatSchema.object(
+                Map.of("traducao", FormatSchema.string()),
+                List.of("traducao")
+        );
+    }
+
     public static FormatSchema lyricsAnalysisSchema() {
         Map<String, FormatSchema> blockProperties = new LinkedHashMap<>();
         blockProperties.put("original", FormatSchema.string());

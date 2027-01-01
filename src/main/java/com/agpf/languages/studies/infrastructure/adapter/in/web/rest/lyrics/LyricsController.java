@@ -8,6 +8,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/lyrics")
@@ -22,6 +24,16 @@ public class LyricsController {
 
         LyricsAnalysis analysis = analyzeLyricsService.execute(request.toCommand());
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(analysis.content());
+    }
+
+    @GetMapping(value = "/translate-excerpt")
+    public ResponseEntity<String> translateExcerpt(@RequestParam String excertpt) {
+        return ResponseEntity.ok().body(analyzeLyricsService.translateExcerpt(excertpt));
+    }
+
+    @GetMapping(value = "/get-lyrics")
+    public ResponseEntity<List<String>> getTranslatedLyrics(@RequestParam int pageSize, @RequestParam int currentPage) {
+        return ResponseEntity.ok().body(analyzeLyricsService.getTranslatedLyrics(pageSize, currentPage));
     }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
