@@ -111,7 +111,7 @@ class LyricsControllerTest {
         when(tokenProviderPort.parseToken(VALID_TOKEN)).thenReturn(Optional.of(AUTH_USER));
 
         String expectedJson = "{\"blocos\":[{\"original\":\"Back in black\"}]}";
-        when(analyzeLyricsService.getLyricsBySongNameIfExists(USER_ID, "AC/DC - Back in Black"))
+        when(analyzeLyricsService.getLyricsBySongNameIfExists("AC/DC - Back in Black"))
                 .thenReturn(Optional.of(new LyricsAnalysis(expectedJson)));
 
         mockMvc.perform(get("/api/v1/lyrics")
@@ -125,7 +125,7 @@ class LyricsControllerTest {
     @Test
     void shouldReturnNotFoundWhenSongDoesNotExist() throws Exception {
         when(tokenProviderPort.parseToken(VALID_TOKEN)).thenReturn(Optional.of(AUTH_USER));
-        when(analyzeLyricsService.getLyricsBySongNameIfExists(USER_ID, "Unknown Song"))
+        when(analyzeLyricsService.getLyricsBySongNameIfExists("Unknown Song"))
                 .thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/v1/lyrics")

@@ -35,16 +35,13 @@ public class LyricsController {
     }
 
     @GetMapping(value = "/get-lyrics")
-    public ResponseEntity<List<String>> getTranslatedLyrics(@AuthenticationPrincipal AuthenticatedUser currentUser,
-                                                            @RequestParam int pageSize,
-                                                            @RequestParam int currentPage) {
-        return ResponseEntity.ok().body(analyzeLyricsService.getTranslatedLyrics(currentUser.id(), pageSize, currentPage));
+    public ResponseEntity<List<String>> getTranslatedLyrics(@RequestParam int pageSize, @RequestParam int currentPage) {
+        return ResponseEntity.ok().body(analyzeLyricsService.getTranslatedLyrics(pageSize, currentPage));
     }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> getLyricsBySongNameIfExists(@AuthenticationPrincipal AuthenticatedUser currentUser,
-                                                              @RequestParam String songName) {
-        return analyzeLyricsService.getLyricsBySongNameIfExists(currentUser.id(), songName)
+    public ResponseEntity<String> getLyricsBySongNameIfExists(@RequestParam String songName) {
+        return analyzeLyricsService.getLyricsBySongNameIfExists(songName)
                 .map(analysis -> ResponseEntity.ok()
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(analysis.content()))

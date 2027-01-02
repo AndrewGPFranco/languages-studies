@@ -4,7 +4,6 @@ import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,8 +13,8 @@ public interface JpaProcessedLyricsRepository extends JpaRepository<ProcessedLyr
 
     Optional<ProcessedLyricsEntity> findByUserIdAndLyricsHash(UUID userId, String lyricsHash);
 
-    Optional<ProcessedLyricsEntity> findFirstByUserIdAndSongNameIgnoreCaseOrderByCreatedAtDesc(UUID userId, String songName);
+    Optional<ProcessedLyricsEntity> findFirstBySongNameIgnoreCaseOrderByCreatedAtDesc(String songName);
 
-    @Query("select l.songName from ProcessedLyricsEntity l where l.user.id = :userId order by l.createdAt desc")
-    List<String> findAllSongNamesByUserId(@Param("userId") UUID userId, Pageable pageable);
+    @Query("select l.songName from ProcessedLyricsEntity l order by l.createdAt desc")
+    List<String> findAllSongNamesByUserId(Pageable pageable);
 }

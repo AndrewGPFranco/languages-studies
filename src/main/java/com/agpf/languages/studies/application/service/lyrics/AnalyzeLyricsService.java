@@ -57,13 +57,12 @@ public class AnalyzeLyricsService {
         return new LyricsAnalysis(saved.getAnalysis());
     }
 
-    public Optional<LyricsAnalysis> getLyricsBySongNameIfExists(UUID userId, String songName) {
-        Objects.requireNonNull(userId, "userId não pode ser nulo.");
+    public Optional<LyricsAnalysis> getLyricsBySongNameIfExists(String songName) {
         if (songName == null || songName.isBlank())
             return Optional.empty();
 
         return processedLyricsRepository
-                .findFirstByUserIdAndSongNameIgnoreCaseOrderByCreatedAtDesc(userId, songName.trim())
+                .findFirstBySongNameIgnoreCaseOrderByCreatedAtDesc(songName.trim())
                 .map(entity -> new LyricsAnalysis(entity.getAnalysis()));
     }
 
@@ -87,9 +86,8 @@ public class AnalyzeLyricsService {
         return lyricsAnalyzerPort.translateExcerpt(excerpt.trim());
     }
 
-    public List<String> getTranslatedLyrics(UUID userId, int size, int page) {
-        Objects.requireNonNull(userId, "userId não pode ser nulo.");
+    public List<String> getTranslatedLyrics(int size, int page) {
         PageRequest pageRequest = PageRequest.of(page, size);
-        return processedLyricsRepository.findAllSongNamesByUserId(userId, pageRequest);
+        return processedLyricsRepository.findAllSongNamesByUserId(pageRequest);
     }
 }

@@ -150,7 +150,7 @@ class AnalyzeLyricsServiceTest {
                 "a".repeat(64),
                 user
         );
-        when(repository.findFirstByUserIdAndSongNameIgnoreCaseOrderByCreatedAtDesc(userId, "butterfly fly away"))
+        when(repository.findFirstBySongNameIgnoreCaseOrderByCreatedAtDesc("butterfly fly away"))
                 .thenReturn(Optional.of(entity));
 
         AnalyzeLyricsService service = new AnalyzeLyricsService(
@@ -159,13 +159,13 @@ class AnalyzeLyricsServiceTest {
                 repository
         );
 
-        assertThat(service.getLyricsBySongNameIfExists(userId, "  butterfly fly away  "))
+        assertThat(service.getLyricsBySongNameIfExists("  butterfly fly away  "))
                 .isPresent()
                 .get()
                 .extracting(LyricsAnalysis::content)
                 .isEqualTo("{\"blocos\":[{\"original\":\"cached\"}]}");
-        assertThat(service.getLyricsBySongNameIfExists(userId, "   ")).isEmpty();
-        assertThat(service.getLyricsBySongNameIfExists(userId, null)).isEmpty();
+        assertThat(service.getLyricsBySongNameIfExists("   ")).isEmpty();
+        assertThat(service.getLyricsBySongNameIfExists(null)).isEmpty();
     }
 
     @Test
