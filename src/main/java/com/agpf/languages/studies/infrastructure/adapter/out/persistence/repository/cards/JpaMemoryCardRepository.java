@@ -5,7 +5,9 @@ import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,9 +20,12 @@ public interface JpaMemoryCardRepository extends JpaRepository<MemoryCardEntity,
                 mce.amountCorrect, mce.amountErrors, mce.createdAt
             )
             from MemoryCardEntity mce
+            where mce.user.id = :userId
             order by mce.createdAt desc
             """)
-    List<MemoryCardOutput> findAllMemoryCards(Pageable pageable);
+    List<MemoryCardOutput> findAllMemoryCardsByUserId(@Param("userId") UUID userId, Pageable pageable);
 
-    List<MemoryCardEntity> findByForStudiesTrue();
+    List<MemoryCardEntity> findByUserIdAndForStudiesTrue(UUID userId);
+
+    List<MemoryCardEntity> findAllByIdInAndUserId(Collection<UUID> ids, UUID userId);
 }

@@ -19,3 +19,9 @@ ollama:
   model: qwen2.5:7b
 ia:
   local: true
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:secret-key-256}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+    issuer: languages.studies

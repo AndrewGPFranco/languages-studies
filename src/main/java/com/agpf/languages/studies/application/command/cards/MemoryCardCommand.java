@@ -4,6 +4,7 @@ import com.agpf.languages.studies.domain.enums.LanguageType;
 import com.agpf.languages.studies.domain.enums.SourceCardType;
 
 import java.util.Objects;
+import java.util.UUID;
 
 public record MemoryCardCommand(
         String originalText,
@@ -11,11 +12,10 @@ public record MemoryCardCommand(
         LanguageType language,
         SourceCardType sourceCard,
         boolean forStudies,
-        String username
+        UUID userId
 ) {
 
     public static final int MAX_TEXT_LENGTH = 500;
-    public static final int MAX_USERNAME_LENGTH = 25;
 
     public MemoryCardCommand {
         originalText = requireText(originalText, "texto original", MAX_TEXT_LENGTH);
@@ -23,8 +23,7 @@ public record MemoryCardCommand(
 
         Objects.requireNonNull(language, "O idioma não pode ser nulo.");
         Objects.requireNonNull(sourceCard, "A origem do card não pode ser nula.");
-
-        username = requireText(username, "username", MAX_USERNAME_LENGTH);
+        Objects.requireNonNull(userId, "O usuário não pode ser nulo.");
     }
 
     private static String requireText(String value, String fieldName, int maxLength) {

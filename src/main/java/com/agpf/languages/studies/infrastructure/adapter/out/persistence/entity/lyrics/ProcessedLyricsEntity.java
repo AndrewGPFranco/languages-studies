@@ -3,11 +3,16 @@ package com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity
 import com.agpf.languages.studies.domain.enums.AiModelType;
 import com.agpf.languages.studies.domain.enums.LanguageType;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.base.BaseEntity;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.user.UserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,7 +25,10 @@ import org.hibernate.type.SqlTypes;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "lyrics")
+@Table(
+        name = "lyrics",
+        uniqueConstraints = @UniqueConstraint(name = "uc_lyrics_user_lyrics_hash", columnNames = {"user_id", "lyrics_hash"})
+)
 public class ProcessedLyricsEntity extends BaseEntity {
 
     @Column(name = "song_name", nullable = false, length = 50)
@@ -38,9 +46,10 @@ public class ProcessedLyricsEntity extends BaseEntity {
     @Column(name = "ai_model", nullable = false, length = 30)
     private AiModelType aiModel;
 
-    @Column(name = "lyrics_hash", nullable = false, unique = true, updatable = false, length = 64)
+    @Column(name = "lyrics_hash", nullable = false, updatable = false, length = 64)
     private String lyricsHash;
 
-    @Column(name = "username", nullable = false, updatable = false, length = 25)
-    private String username;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    private UserEntity user;
 }

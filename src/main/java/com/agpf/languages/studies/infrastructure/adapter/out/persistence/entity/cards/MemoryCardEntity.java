@@ -3,6 +3,7 @@ package com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity
 import com.agpf.languages.studies.domain.enums.LanguageType;
 import com.agpf.languages.studies.domain.enums.SourceCardType;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.base.BaseEntity;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -43,7 +44,8 @@ public class MemoryCardEntity extends BaseEntity {
     @Column(name = "language", nullable = false, length = 30)
     private LanguageType language;
 
-    @Column(name = "username", nullable = false, updatable = false, length = 25)
-    private String username;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    private UserEntity user;
 
 }

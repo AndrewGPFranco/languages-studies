@@ -4,7 +4,9 @@ import com.agpf.languages.studies.application.command.cards.MemoryCardAnswerComm
 import com.agpf.languages.studies.application.command.cards.MemoryCardCommand;
 import com.agpf.languages.studies.application.output.cards.MemoryCardOutput;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.cards.MemoryCardEntity;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.entity.user.UserEntity;
 import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.cards.JpaMemoryCardRepository;
+import com.agpf.languages.studies.infrastructure.adapter.out.persistence.repository.user.JpaUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -19,9 +21,13 @@ import java.util.stream.Collectors;
 public class MemoryCardService {
 
     private final JpaMemoryCardRepository memoryCardRepository;
+    private final JpaUserRepository userRepository;
 
+    @Transactional
     public String addMemoryCard(MemoryCardCommand command) {
         Objects.requireNonNull(command, "command não pode ser nulo.");
+
+        UserEntity userRef = userRepository.getReferenceById(command.userId());
 
         MemoryCardEntity entity = new MemoryCardEntity(
                 0,
@@ -32,7 +38,7 @@ public class MemoryCardService {
                 command.translatedText(),
                 command.sourceCard(),
                 command.language(),
-                command.username()
+                userRef
         );
 
         memoryCardRepository.save(entity);
@@ -40,16 +46,18 @@ public class MemoryCardService {
         return "Card de memória salvo.";
     }
 
-    public List<MemoryCardOutput> getMemoryCards(int size, int page) {
+    public List<MemoryCardOutput> getMemoryCards(UUID userId, int size, int page) {
+        Objects.requireNonNull(userId, "userId não pode ser nulo.");
         PageRequest pageRequest = PageRequest.of(page, size);
-        return memoryCardRepository.findAllMemoryCards(pageRequest);
+        return memoryCardRepository.findAllMemoryCardsByUserId(userId, pageRequest);
     }
 
-    public List<MemoryCardOutput> getMemoryCardsForTest(int size) {
+    public List<MemoryCardOutput> getMemoryCardsForTest(UUID userId, int size) {
+        Objects.requireNonNull(userId, "userId não pode ser nulo.");
         if (size <= 0)
             throw new IllegalArgumentException("O tamanho da lista de testes deve ser maior que zero.");
 
-        List<MemoryCardEntity> shuffled = new ArrayList<>(memoryCardRepository.findByForStudiesTrue());
+        List<MemoryCardEntity> shuffled = new ArrayList<>(memoryCardRepository.findByUserIdAndForStudiesTrue(userId));
         Collections.shuffle(shuffled);
 
         return shuffled.stream()
@@ -59,7 +67,8 @@ public class MemoryCardService {
     }
 
     @Transactional
-    public String saveTestAnswers(List<MemoryCardAnswerCommand> commands) {
+    public String saveTestAnswers(UUID userId, List<MemoryCardAnswerCommand> commands) {
+        Objects.requireNonNull(userId, "userId não pode ser nulo.");
         if (commands == null || commands.isEmpty())
             throw new IllegalArgumentException("A lista de respostas não pode ser vazia.");
 
@@ -67,7 +76,7 @@ public class MemoryCardService {
                 .map(MemoryCardAnswerCommand::idMemoryCard)
                 .collect(Collectors.toSet());
 
-        Map<UUID, MemoryCardEntity> cardsById = memoryCardRepository.findAllById(cardIds).stream()
+        Map<UUID, MemoryCardEntity> cardsById = memoryCardRepository.findAllByIdInAndUserId(cardIds, userId).stream()
                 .collect(Collectors.toMap(MemoryCardEntity::getId, Function.identity()));
 
         for (MemoryCardAnswerCommand command : commands) {
