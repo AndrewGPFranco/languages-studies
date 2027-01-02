@@ -94,8 +94,8 @@ class MemoryCardServiceTest {
 
         MemoryCardService service = new MemoryCardService(repository, userRepository);
         String result = service.saveTestAnswers(userId, List.of(
-                new MemoryCardAnswerCommand(id1, true),
-                new MemoryCardAnswerCommand(id2, false)
+                new MemoryCardAnswerCommand(id1, true, true),
+                new MemoryCardAnswerCommand(id2, false, false)
         ));
 
         assertThat(result).isEqualTo("Resultados salvos.");

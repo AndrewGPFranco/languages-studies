@@ -89,6 +89,11 @@ public class MemoryCardService {
             else
                 memoryCard.setAmountErrors(memoryCard.getAmountErrors() + 1);
 
+            if (command.keepsForStudies())
+                memoryCard.setForStudies(true);
+            else
+                memoryCard.setForStudies(false);
+
             memoryCard.setAmountTests(memoryCard.getAmountTests() + 1);
         }
 

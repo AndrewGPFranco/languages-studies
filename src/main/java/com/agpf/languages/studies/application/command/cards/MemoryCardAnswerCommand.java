@@ -5,7 +5,8 @@ import java.util.UUID;
 
 public record MemoryCardAnswerCommand(
         UUID idMemoryCard,
-        boolean isCorrect
+        boolean isCorrect,
+        boolean keepsForStudies
 ) {
     public MemoryCardAnswerCommand {
         Objects.requireNonNull(idMemoryCard, "O id do card de memória é obrigatório.");

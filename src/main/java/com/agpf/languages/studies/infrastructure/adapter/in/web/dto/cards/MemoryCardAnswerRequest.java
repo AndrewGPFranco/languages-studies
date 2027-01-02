@@ -6,10 +6,11 @@ import java.util.UUID;
 
 public record MemoryCardAnswerRequest(
         UUID idMemoryCard,
-        boolean isCorrect
+        boolean isCorrect,
+        boolean keepsForStudies
 ) {
 
     public MemoryCardAnswerCommand toCommand() {
-        return new MemoryCardAnswerCommand(idMemoryCard, isCorrect);
+        return new MemoryCardAnswerCommand(idMemoryCard, isCorrect, keepsForStudies);
     }
 }
